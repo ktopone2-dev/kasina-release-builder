@@ -420,7 +420,11 @@ const tipPreferences = {
 </script><script>// Type-specific review editor. Source scripts never execute; no production export.
 const $=s=>document.querySelector(s), esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let active='basic',doc,selected=null,mode='areas',mobile=false,past=[],next=[],drafts=new Map(),filter='';
-const parser=new DOMParser(), groups=[...new Set(TEMPLATES.map(t=>t.group))];
+// Public navigation exposes only the currently supported content types.
+// Keep other templates intact so they can be enabled again later.
+const visibleTemplates=TEMPLATES.filter(t=>['basic','draw','popup'].includes(t.id));
+const parser=new DOMParser(), groups=[...new Set(visibleTemplates.map(t=>t.group))];
+function categoryLabel(group){return visibleTemplates.some(t=>t.id==='popup'&&t.group===group)?'팝업':group}
 let pendingTemplate='basic';const chooser=document.createElement('dialog');chooser.id='typeDialog';document.body.append(chooser);
 
 function toast(t){$('#toast').textContent=t;$('#toast').style.display='block';clearTimeout(toast.timer);toast.timer=setTimeout(()=>$('#toast').style.display='none',2400)}
@@ -618,8 +622,8 @@ function isFixedUiText(e){return !e.matches('.title_sub_text,[data-rb-subtitle]'
 
 function templateDescription(id){return ({basic:'발매 일정과 상품 정보를 안내하는 페이지',draw:'응모 기간과 추첨 정보를 안내하는 페이지',gift:'증정 조건을 안내하고 상세 내용을 모달로 표시하는 페이지','gift-slide':'증정품을 카드와 슬라이드로 안내하는 페이지','curation-a':'제품군별 이미지·컬러·가격과 구매 버튼으로 소개합니다.','curation-b':'상단 슬라이드 없이 브랜드별 소개와 상품을 구성합니다.',curation:'상단 이미지 슬라이드와 브랜드별 소개·상품을 구성합니다.',popup:'장소와 일정, 현장 행사 정보를 안내하는 페이지',recap:'행사 현장의 이미지와 이야기를 기록하는 페이지',badge:'뱃지 혜택과 획득 조건을 안내하는 페이지',promo:'쿠폰과 포인트 혜택을 안내하는 페이지',collab:'협업 컬렉션의 소개와 혜택, 룩북을 담는 페이지'})[id]||''}
 function renderTemplateChooser(group){
- const presets=TEMPLATES.filter(t=>t.group===group);
- chooser.innerHTML=`<div class="chooser-header"><div><h2>콘텐츠 유형 선택</h2><p>카테고리를 선택하고, 만들려는 페이지에 맞는 유형을 골라 주세요.</p></div><button id="closeTypes" aria-label="타입 선택 닫기">✕</button></div><div class="chooser-layout"><nav class="category-menu" aria-label="콘텐츠 카테고리">${groups.map(g=>`<button data-group="${esc(g)}" aria-pressed="${g===group}" class="${g===group?'is-current':''}">${esc(g)}</button>`).join('')}</nav><section class="preset-selection" aria-labelledby="presetHeading"><div class="preset-section-heading"><h3 id="presetHeading">${esc(group)} 유형을 선택하세요</h3><p>선택한 유형의 정해진 양식으로 편집을 시작합니다.</p></div><fieldset class="preset-options"><legend class="visually-hidden">${esc(group)} 템플릿</legend>${presets.map(t=>`<label class="preset-option ${pendingTemplate===t.id?'is-selected':''}"><input type="radio" name="templatePreset" value="${t.id}" ${pendingTemplate===t.id?'checked':''}><span class="preset-option-copy"><strong>${esc(t.name)}</strong><span>${esc(templateDescription(t.id))}</span></span>${t.id===active?'<span class="current-preset">현재 편집 중</span>':''}</label>`).join('')}</fieldset><div class="preset-hint">유형을 선택해도 현재 작업은 바뀌지 않습니다.<br>아래 시작 버튼을 눌러야 편집 화면으로 이동합니다.</div></section></div><div class="chooser-actions"><div><button id="cancelTypes">취소</button><button id="startTemplate" class="primary" ${pendingTemplate?'':'disabled'}>이 유형으로 시작</button></div></div>`;
+ const presets=visibleTemplates.filter(t=>t.group===group);
+ chooser.innerHTML=`<div class="chooser-header"><div><h2>콘텐츠 유형 선택</h2><p>카테고리를 선택하고, 만들려는 페이지에 맞는 유형을 골라 주세요.</p></div><button id="closeTypes" aria-label="타입 선택 닫기">✕</button></div><div class="chooser-layout"><nav class="category-menu" aria-label="콘텐츠 카테고리">${groups.map(g=>`<button data-group="${esc(g)}" aria-pressed="${g===group}" class="${g===group?'is-current':''}">${esc(categoryLabel(g))}</button>`).join('')}</nav><section class="preset-selection" aria-labelledby="presetHeading"><div class="preset-section-heading"><h3 id="presetHeading">${esc(categoryLabel(group))} 유형을 선택하세요</h3><p>선택한 유형의 정해진 양식으로 편집을 시작합니다.</p></div><fieldset class="preset-options"><legend class="visually-hidden">${esc(group)} 템플릿</legend>${presets.map(t=>`<label class="preset-option ${pendingTemplate===t.id?'is-selected':''}"><input type="radio" name="templatePreset" value="${t.id}" ${pendingTemplate===t.id?'checked':''}><span class="preset-option-copy"><strong>${esc(t.name)}</strong><span>${esc(templateDescription(t.id))}</span></span>${t.id===active?'<span class="current-preset">현재 편집 중</span>':''}</label>`).join('')}</fieldset><div class="preset-hint">유형을 선택해도 현재 작업은 바뀌지 않습니다.<br>아래 시작 버튼을 눌러야 편집 화면으로 이동합니다.</div></section></div><div class="chooser-actions"><div><button id="cancelTypes">취소</button><button id="startTemplate" class="primary" ${pendingTemplate?'':'disabled'}>이 유형으로 시작</button></div></div>`;
  $('#closeTypes').onclick=()=>chooser.close();$('#cancelTypes').onclick=()=>chooser.close();
  chooser.querySelectorAll('[data-group]').forEach(button=>button.onclick=()=>{const nextGroup=button.dataset.group;if(nextGroup!==group){pendingTemplate=null;renderTemplateChooser(nextGroup)}});
  chooser.querySelectorAll('input[name="templatePreset"]').forEach(radio=>radio.onchange=()=>{pendingTemplate=radio.value;chooser.querySelectorAll('.preset-option').forEach(option=>option.classList.toggle('is-selected',option.contains(radio)));$('#startTemplate').disabled=false});
@@ -629,14 +633,14 @@ function openTemplateChooser(){pendingTemplate=active;renderTemplateChooser(curr
 
 function syncContentSelectors(){
  const rail=$('#categoryRail'),type=$('#chooseType');
- rail.innerHTML=groups.map(group=>'<button type="button" data-category="'+esc(group)+'" aria-pressed="'+(group===current().group)+'" class="category-rail-button '+(group===current().group?'is-current':'')+'">'+esc(group)+'</button>').join('');
+ rail.innerHTML=groups.map(group=>'<button type="button" data-category="'+esc(group)+'" aria-pressed="'+(group===current().group)+'" class="category-rail-button '+(group===current().group?'is-current':'')+'">'+esc(categoryLabel(group))+'</button>').join('');
  rail.querySelectorAll('[data-category]').forEach(button=>button.onclick=()=>{
   if(button.dataset.category===current().group){mode='areas';panel();return}
-  const candidates=TEMPLATES.filter(t=>t.group===button.dataset.category);
+  const candidates=visibleTemplates.filter(t=>t.group===button.dataset.category);
   const saved=candidates.find(t=>drafts.has(t.id));changeType((saved||candidates[0]).id);
  });
  $('#currentCategory').textContent=current().group;
- const presets=TEMPLATES.filter(t=>t.group===current().group);
+ const presets=visibleTemplates.filter(t=>t.group===current().group);
  type.innerHTML=presets.map(t=>'<option value="'+esc(t.id)+'">'+esc(t.name)+'</option>').join('');type.value=active;
  $('#contentTypeControl').hidden=presets.length===1;
  $('#typeDescription').textContent=templateDescription(active);
