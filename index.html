@@ -420,11 +420,10 @@ const tipPreferences = {
 </script><script>// Type-specific review editor. Source scripts never execute; no production export.
 const $=s=>document.querySelector(s), esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let active='basic',doc,selected=null,mode='areas',mobile=false,past=[],next=[],drafts=new Map(),filter='';
-// Public navigation exposes only the currently supported content types.
-// Keep other templates intact so they can be enabled again later.
-const visibleTemplates=TEMPLATES.filter(t=>['basic','draw','popup'].includes(t.id));
+// All registered content types are available in the editor navigation.
+const visibleTemplates=TEMPLATES;
 const parser=new DOMParser(), groups=[...new Set(visibleTemplates.map(t=>t.group))];
-function categoryLabel(group){return visibleTemplates.some(t=>t.id==='popup'&&t.group===group)?'팝업':group}
+function categoryLabel(group){return group}
 let pendingTemplate='basic';const chooser=document.createElement('dialog');chooser.id='typeDialog';document.body.append(chooser);
 
 function toast(t){$('#toast').textContent=t;$('#toast').style.display='block';clearTimeout(toast.timer);toast.timer=setTimeout(()=>$('#toast').style.display='none',2400)}
