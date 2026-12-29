@@ -460,7 +460,7 @@ const tipPreferences = {
 const $=s=>document.querySelector(s), esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let active='basic',doc,selected=null,mode='areas',mobile=false,past=[],next=[],drafts=new Map(),filter='';
 // Keep gift templates available internally while hiding their category from navigation.
-const visibleTemplates=TEMPLATES.filter(template=>!['gift','gift-slide'].includes(template.id));
+const visibleTemplates=TEMPLATES.filter(template=>!['gift','gift-slide','promo-c'].includes(template.id));
 const parser=new DOMParser(), groups=[...new Set(visibleTemplates.map(t=>t.group))];
 function categoryLabel(group){return group}
 let pendingTemplate='basic';const chooser=document.createElement('dialog');chooser.id='typeDialog';document.body.append(chooser);
